@@ -13,12 +13,23 @@ function sign(value: string, secret: string) {
   return createHmac("sha256", secret).update(value).digest("base64url");
 }
 
+export function getAdminConfigError() {
+  const missing = ["ADMIN_EMAIL", "ADMIN_PASSWORD", "SESSION_SECRET"].filter(
+    (key) => !process.env[key]?.trim()
+  );
+  if (missing.length) return "Environment variable belum diisi: " + missing.join(", ") + ".";
+  if ((process.env.SESSION_SECRET ?? "").length < 32) {
+    return "SESSION_SECRET harus minimal 32 karakter.";
+  }
+  return null;
+}
+
 export function checkAdminCredentials(email: string, password: string) {
   const adminEmail = process.env.ADMIN_EMAIL;
   const adminPassword = process.env.ADMIN_PASSWORD;
 
   if (!adminEmail || !adminPassword) {
-    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be configured.");
+    throw new Error("ADMIN_EMAIL dan ADMIN_PASSWORD belum diisi.");
   }
 
   return (
