@@ -42,10 +42,11 @@ const projectItems = rawProjects.map((project) => ({
 }));
 const rawArticles = Array.isArray(site.articles) ? site.articles : Array.isArray(site.articles?.items) ? site.articles.items : [];
 const articleItems = rawArticles.map((article) => ({
-  title: text(article.title || article.name, "Artikel"),\n  slug: text(article.slug, createSlug(article.title || article.name, "")),
+  title: text(article.title || article.name, "Artikel"),
+  slug: text(article.slug, makeSlug(article.title || article.name)),
   description: text(article.description || article.excerpt || article.summary, ""),
   image: text(article.image || article.photo || article.heroImage, ""),
-  link: safeLink(article.url || article.link),
+  link: "/artikel/" + text(article.slug, makeSlug(article.title || article.name)),
   category: text(article.category, ""),
 }));
 const productItems = rawProducts.map((product) => {
