@@ -42,7 +42,7 @@ const projectItems = rawProjects.map((project) => ({
 }));
 const rawArticles = Array.isArray(site.articles) ? site.articles : Array.isArray(site.articles?.items) ? site.articles.items : [];
 const articleItems = rawArticles.map((article) => ({
-  title: text(article.title || article.name, "Artikel"),
+  title: text(article.title || article.name, "Artikel"),\n  slug: text(article.slug, createSlug(article.title || article.name, "")),
   description: text(article.description || article.excerpt || article.summary, ""),
   image: text(article.image || article.photo || article.heroImage, ""),
   link: safeLink(article.url || article.link),
@@ -54,7 +54,7 @@ const productItems = rawProducts.map((product) => {
     title,
     image: text(product.image || product.photo, ""),
     description: text(product.description || product.desc, ""),
-    link: safeLink(product.url || product.link),
+    link: "/produk/" + text(product.slug, createSlug(title, "")),
     price: text(String(product.price ?? ""), ""),
     orderUrl: whatsapp ? "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent("Halo, saya tertarik dengan produk " + title) : "",
   };
