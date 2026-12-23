@@ -28,12 +28,29 @@ const whatsapp = text(settings.whatsappNumber || profile.whatsapp || profile.pho
 const ctaUrl = text(homepage.ctaUrl, whatsapp ? "https://wa.me/" + whatsapp : "#contact");
 const projectsTitle = text(homepage.projectsTitle, "Portofolio");
 const productTitle = text(homepage.productsTitle, "Katalog Produk");
-const projectItems = Array.isArray(site.projects) ? site.projects : Array.isArray(site.projects?.items) ? site.projects.items : [];
-const productItems = Array.isArray(site.products) ? site.products : Array.isArray(site.products?.items) ? site.products.items : [];
+const rawProjects = Array.isArray(site.projects) ? site.projects : Array.isArray(site.projects?.items) ? site.projects.items : [];
+const rawProducts = Array.isArray(site.products) ? site.products : Array.isArray(site.products?.items) ? site.products.items : [];
 const safeLink = (value) => {
   const link = text(value, "");
   return link.startsWith("/") || link.startsWith("https://") || link.startsWith("http://") ? link : "";
 };
+const projectItems = rawProjects.map((project) => ({
+  title: text(project.title || project.name, "Proyek"),
+  image: text(project.image || project.photo, ""),
+  description: text(project.description || project.desc, ""),
+  link: safeLink(project.url || project.link),
+}));
+const productItems = rawProducts.map((product) => {
+  const title = text(product.title || product.name, "Produk");
+  return {
+    title,
+    image: text(product.image || product.photo, ""),
+    description: text(product.description || product.desc, ""),
+    link: safeLink(product.url || product.link),
+    price: text(String(product.price ?? ""), ""),
+    orderUrl: whatsapp ? "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent("Halo, saya tertarik dengan produk " + title) : "",
+  };
+});
 
 const posts = (await getCollection("blog")).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const last_posts = posts.slice(0, 3);
@@ -63,21 +80,16 @@ const last_posts = posts.slice(0, 3);
         <p class="text-base-content/70">Belum ada proyek yang ditambahkan.</p>
       ) : (
         <div class="grid gap-5 md:grid-cols-2">
-          {projectItems.map((project) => {
-            const title = text(project.title || project.name, "Proyek");
-            const image = text(project.image || project.photo, "");
-            const link = safeLink(project.url || project.link);
-            return (
-              <article class="card bg-base-100 shadow-sm overflow-hidden">
-                {image && <img src={image} alt={title} class="w-full h-48 object-cover" loading="lazy" />}
-                <div class="card-body">
-                  <h3 class="card-title">{title}</h3>
-                  <p class="whitespace-pre-line">{text(project.description || project.desc, "")}</p>
-                  {link && <div class="card-actions justify-end"><a class="btn btn-outline btn-sm" href={link} target={link.startsWith("http") ? "_blank" : undefined} rel="noreferrer">Lihat proyek</a></div>}
-                </div>
-              </article>
-            );
-          })}
+          {projectItems.map((project) => (
+            <article class="card bg-base-100 shadow-sm overflow-hidden">
+              {project.image && <img src={project.image} alt={project.title} class="w-full h-48 object-cover" loading="lazy" />}
+              <div class="card-body">
+                <h3 class="card-title">{project.title}</h3>
+                <p class="whitespace-pre-line">{project.description}</p>
+                {project.link && <div class="card-actions justify-end"><a class="btn btn-outline btn-sm" href={project.link} target={project.link.startsWith("http") ? "_blank" : undefined} rel="noreferrer">Lihat proyek</a></div>}
+              </div>
+            </article>
+          ))}}
         </div>
       )}
     </section>
@@ -86,28 +98,20 @@ const last_posts = posts.slice(0, 3);
       <section class="mt-12" id="products">
         <h2 class="text-3xl w-full font-bold mb-5">{productTitle}</h2>
         <div class="grid gap-5 sm:grid-cols-2">
-          {productItems.map((product) => {
-            const title = text(product.title || product.name, "Produk");
-            const image = text(product.image || product.photo, "");
-            const link = safeLink(product.url || product.link);
-            const price = text(String(product.price ?? ""), "");
-            const message = encodeURIComponent("Halo, saya tertarik dengan produk " + title);
-            const orderUrl = whatsapp ? "https://wa.me/" + whatsapp + "?text=" + message : "";
-            return (
-              <article class="card bg-base-100 shadow-sm overflow-hidden">
-                {image && <img src={image} alt={title} class="w-full h-48 object-cover" loading="lazy" />}
-                <div class="card-body">
-                  <h3 class="card-title">{title}</h3>
-                  {price && <p class="text-lg font-bold">{price}</p>}
-                  <p class="whitespace-pre-line">{text(product.description || product.desc, "")}</p>
-                  <div class="card-actions justify-end">
-                    {link && <a class="btn btn-outline btn-sm" href={link} target={link.startsWith("http") ? "_blank" : undefined} rel="noreferrer">Detail</a>}
-                    {orderUrl && <a class="btn btn-success btn-sm" href={orderUrl} target="_blank" rel="noreferrer">Pesan via WhatsApp</a>}
-                  </div>
+          {productItems.map((product) => (
+            <article class="card bg-base-100 shadow-sm overflow-hidden">
+              {product.image && <img src={product.image} alt={product.title} class="w-full h-48 object-cover" loading="lazy" />}
+              <div class="card-body">
+                <h3 class="card-title">{product.title}</h3>
+                {product.price && <p class="text-lg font-bold">{product.price}</p>}
+                <p class="whitespace-pre-line">{product.description}</p>
+                <div class="card-actions justify-end">
+                  {product.link && <a class="btn btn-outline btn-sm" href={product.link} target={product.link.startsWith("http") ? "_blank" : undefined} rel="noreferrer">Detail</a>}
+                  {product.orderUrl && <a class="btn btn-success btn-sm" href={product.orderUrl} target="_blank" rel="noreferrer">Pesan via WhatsApp</a>}
                 </div>
-              </article>
-            );
-          })}
+              </div>
+            </article>
+          ))}}
         </div>
       </section>
     )}
