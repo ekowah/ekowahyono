@@ -5,7 +5,7 @@ export const prerender = false;
 
 export const GET: APIRoute = async ({ params }) => {
   const key = params.key || "";
-  if (!/^profile\/[a-f0-9-]+\.(jpg|png|webp|gif)$/i.test(key)) {
+  if (!/^(profile|projects|products)\/[a-f0-9-]+\.(jpg|png|webp|gif)$/i.test(key)) {
     return new Response("Not found", { status: 404 });
   }
   try {
