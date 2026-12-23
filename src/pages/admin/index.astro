@@ -43,9 +43,9 @@ const sections = [
                   <button id="upload-profile-photo" class="btn btn-outline btn-sm mt-3" type="button">Unggah & ganti foto profil</button>
                 </div>
               )}
-              {(section.key === "projects" || section.key === "products") && (
+              {(section.key === "projects" || section.key === "products" || section.key === "articles") && (
                 <div class="mt-3 rounded-lg border border-base-300 p-4">
-                  <h3 class="font-semibold">Unggah gambar {section.key === "projects" ? "portofolio" : "produk"}</h3>
+                  <h3 class="font-semibold">Unggah gambar {section.key === "projects" ? "portofolio" : section.key === "articles" ? "artikel" : "produk"}</h3>
                   <p class="text-sm text-base-content/70">Isi nomor urut item sesuai posisi di JSON (mulai dari 0), pilih gambar, lalu unggah. Gambar akan dipasang ke item tersebut dan disimpan otomatis.</p>
                   <label class="label mt-2"><span class="label-text">Nomor urut item</span></label>
                   <input class="input input-bordered w-full" type="number" min="0" step="1" value="0" data-image-index={section.key} />
