@@ -10,6 +10,7 @@ const extensions: Record<string, string> = {
   "image/webp": "webp",
   "image/gif": "gif",
 };
+const folders = new Set(["profile", "projects", "products"]);
 
 export const POST: APIRoute = async ({ request }) => {
   const origin = request.headers.get("origin");
@@ -19,6 +20,10 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     const form = await request.formData();
     const file = form.get("file");
+    const folder = String(form.get("folder") || "profile");
+    if (!folders.has(folder)) {
+      return Response.json({ error: "Kategori gambar tidak valid." }, { status: 400 });
+    }
     if (!(file instanceof File)) {
       return Response.json({ error: "Pilih file foto terlebih dahulu." }, { status: 400 });
     }
@@ -30,7 +35,7 @@ export const POST: APIRoute = async ({ request }) => {
       return Response.json({ error: "Ukuran foto maksimal 5 MB." }, { status: 413 });
     }
 
-    const key = "profile/" + randomUUID() + "." + extension;
+    const key = folder + "/" + randomUUID() + "." + extension;
     await saveImage(key, file);
     return Response.json({ ok: true, url: "/api/media/" + key });
   } catch (error) {
