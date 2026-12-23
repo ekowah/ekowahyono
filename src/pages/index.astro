@@ -91,8 +91,9 @@ const last_posts = posts.slice(0, 3);
         </div>
       )}
     </section>
+  )}
 
-    {productItems.length > 0 && (
+  {productItems.length > 0 && (
       <section class="mt-12" id="products">
         <h2 class="text-3xl w-full font-bold mb-5">{productTitle}</h2>
         <div class="grid gap-5 sm:grid-cols-2">
@@ -110,7 +111,6 @@ const last_posts = posts.slice(0, 3);
             </article>)}
         </div>
       </section>
-    )}
   )}
 
   {last_posts.length > 0 && (
