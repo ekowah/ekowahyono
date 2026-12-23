@@ -1,12 +1,11 @@
 ---
+import BaseHead from "../../components/BaseHead.astro";
 export const prerender = false;
 ---
 <!doctype html>
 <html lang="id">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dashboard Admin | Eko Wahyono</title>
+    <BaseHead title="Dashboard Admin | Eko Wahyono" description="Dashboard administrator website Eko Wahyono." />
     <meta name="robots" content="noindex,nofollow" />
   </head>
   <body class="min-h-screen bg-base-200">
@@ -20,11 +19,11 @@ export const prerender = false;
       <h1 class="text-3xl font-bold">Dashboard</h1>
       <p class="mt-2 text-base-content/70">Login admin berhasil. Area pengelolaan website disiapkan di sini.</p>
       <section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <a class="card bg-base-100 shadow-sm transition hover:shadow-md" href="/admin/profile"><div class="card-body"><h2 class="card-title">Profil</h2><p>Informasi dan kontak.</p></div></a>
-        <a class="card bg-base-100 shadow-sm transition hover:shadow-md" href="/admin/portfolio"><div class="card-body"><h2 class="card-title">Portofolio</h2><p>Proyek dan karya.</p></div></a>
-        <a class="card bg-base-100 shadow-sm transition hover:shadow-md" href="/admin/products"><div class="card-body"><h2 class="card-title">Katalog Produk</h2><p>Produk, harga, dan foto.</p></div></a>
-        <a class="card bg-base-100 shadow-sm transition hover:shadow-md" href="/admin/articles"><div class="card-body"><h2 class="card-title">Artikel</h2><p>Posting dan kategori.</p></div></a>
-        <a class="card bg-base-100 shadow-sm transition hover:shadow-md" href="/admin/settings"><div class="card-body"><h2 class="card-title">Pengaturan</h2><p>WhatsApp dan media sosial.</p></div></a>
+        <div class="card bg-base-100 shadow-sm"><div class="card-body"><h2 class="card-title">Profil</h2><p>Informasi dan kontak.</p><span class="badge badge-ghost">Tahap berikutnya</span></div></div>
+        <div class="card bg-base-100 shadow-sm"><div class="card-body"><h2 class="card-title">Portofolio</h2><p>Proyek dan karya.</p><span class="badge badge-ghost">Tahap berikutnya</span></div></div>
+        <div class="card bg-base-100 shadow-sm"><div class="card-body"><h2 class="card-title">Katalog Produk</h2><p>Produk, harga, dan foto.</p><span class="badge badge-ghost">Tahap berikutnya</span></div></div>
+        <div class="card bg-base-100 shadow-sm"><div class="card-body"><h2 class="card-title">Artikel</h2><p>Posting dan kategori.</p><span class="badge badge-ghost">Tahap berikutnya</span></div></div>
+        <div class="card bg-base-100 shadow-sm"><div class="card-body"><h2 class="card-title">Pengaturan</h2><p>WhatsApp dan media sosial.</p><span class="badge badge-ghost">Tahap berikutnya</span></div></div>
       </section>
       <p class="mt-8 rounded-box bg-base-100 p-4 text-sm text-base-content/70">Tahap ini menyiapkan autentikasi dan kerangka dashboard. Form CRUD dan penyimpanan Neon akan ditambahkan pada tahap berikutnya.</p>
     </main>
