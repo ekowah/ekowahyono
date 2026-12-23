@@ -16,7 +16,8 @@ const profile = site.profile && typeof site.profile === "object" ? site.profile 
 const homepage = site.homepage && typeof site.homepage === "object" ? site.homepage : {};
 const settings = site.settings && typeof site.settings === "object" ? site.settings : {};
 
-const text = (value, fallback = "") => typeof value === "string" && value.trim() ? value.trim() : fallback;\nconst makeSlug = (value) => String(value || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const text = (value, fallback = "") => typeof value === "string" && value.trim() ? value.trim() : fallback;
+const makeSlug = (value) => String(value || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const name = text(profile.name, "Eko Wahyono");
 const role = text(profile.role || profile.position || profile.title, "");
 const greeting = text(homepage.greeting, "Halo, selamat datang!");
