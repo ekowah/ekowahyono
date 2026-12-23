@@ -2,77 +2,82 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HorizontalCard from "../components/HorizontalCard.astro";
 import { getCollection } from "astro:content";
-import createSlug from "../lib/createSlug"
+import createSlug from "../lib/createSlug";
+import { readAllContent } from "../lib/siteContent";
+
+let site = {};
+try {
+  site = await readAllContent();
+} catch (error) {
+  console.error("Public homepage content could not be loaded:", error);
+}
+
+const profile = site.profile && typeof site.profile === "object" ? site.profile : {};
+const homepage = site.homepage && typeof site.homepage === "object" ? site.homepage : {};
+const settings = site.settings && typeof site.settings === "object" ? site.settings : {};
+
+const text = (value, fallback = "") => typeof value === "string" && value.trim() ? value.trim() : fallback;
+const name = text(profile.name, "Eko Wahyono");
+const role = text(profile.role || profile.position || profile.title, "");
+const greeting = text(homepage.greeting, "Halo, selamat datang!");
+const heroTitle = text(homepage.title || homepage.heroTitle, name);
+const description = text(homepage.description || profile.bio || profile.description, "Selamat datang di website portofolio saya. Jelajahi karya, layanan, dan informasi selengkapnya.");
+const photo = text(profile.photo || profile.image, "");
+const ctaText = text(homepage.ctaText, "Hubungi Saya");
+const whatsapp = text(settings.whatsappNumber || profile.whatsapp || profile.phone, "").replace(/[^0-9]/g, "");
+const ctaUrl = text(homepage.ctaUrl, whatsapp ? "https://wa.me/" + whatsapp : "#contact");
+const projectsTitle = text(homepage.projectsTitle, "Portofolio");
 
 const posts = (await getCollection("blog")).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
 const last_posts = posts.slice(0, 3);
 ---
 
-<BaseLayout sideBarActiveItemID="home">
+<BaseLayout sideBarActiveItemID="home" title={name + " | Portfolio"} description={description}>
   <div class="pb-12 mt-5">
-    <div class="text-xl py-1">Hey there 👋</div>
-    <div class="text-5xl font-bold">I'm Manuel Ernesto</div>
-    <div class="text-3xl py-3 font-bold">Software Engineer and Entrepreneur</div>
-    <div class="py-2">
-      <text class="text-lg">
-        This is <b>Astrofy</b> a free and open-source template for your Personal Portfolio Website built with Astro and TailwindCSS.
-        Create in minutes a website with Blog, CV, Project Section, Store and RSS Feed. I hope you find
-        it useful!
-      </text>
-    </div>
-    <div class="mt-8">
-      <a class="btn" href="https://twitter.com/manuelernestog" target="_blank"> Let's connect!</a>
-      <a href="https://github.com/manuelernestog/astrofy" target="_blank" class="btn btn-outline ml-5">
-        Get This template
-      </a>
+    <div class="flex flex-col-reverse md:flex-row md:items-center md:gap-8">
+      <div class="flex-1">
+        <div class="text-xl py-1">{greeting}</div>
+        <h1 class="text-5xl font-bold">{heroTitle}</h1>
+        {role && <div class="text-2xl py-3 font-bold">{role}</div>}
+        <p class="py-2 text-lg whitespace-pre-line">{description}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          {ctaUrl !== "#" && <a class="btn btn-primary" href={ctaUrl} target={ctaUrl.startsWith("https://") ? "_blank" : undefined} rel="noreferrer">{ctaText}</a>}
+          {homepage.secondaryCtaText && homepage.secondaryCtaUrl && <a class="btn btn-outline" href={homepage.secondaryCtaUrl}>{homepage.secondaryCtaText}</a>}
+        </div>
+      </div>
+      {photo && <div class="mb-6 md:mb-0 shrink-0"><img src={photo} alt={"Foto " + name} class="w-40 h-40 md:w-52 md:h-52 rounded-full object-cover" loading="eager" /></div>}
     </div>
   </div>
 
-  <div>
-    <div class="text-3xl w-full font-bold mb-2">My last projects {"</>"}</div>
-  </div>
+  {homepage.showProjects !== false && (
+    <section class="mt-8" id="portfolio">
+      <h2 class="text-3xl w-full font-bold mb-5">{projectsTitle}</h2>
+      <p class="text-base-content/70">Kumpulan karya dan proyek akan ditampilkan di bagian ini.</p>
+    </section>
+  )}
 
-  <HorizontalCard
-    title="Demo Project 1"
-    img="/post_img.webp"
-    desc="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-    url="#"
-    badge="NEW"
-  />
-  <div class="divider my-0"></div>
-  <HorizontalCard
-    title="Demo Project 2"
-    img="/post_img.webp"
-    desc="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-    url="#"
-  />
-  <div class="divider my-0"></div>
-  <HorizontalCard
-    title="Demo Project 3"
-    img="/post_img.webp"
-    desc="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-    url="#"
-    badge="FOSS"
-  />
+  {last_posts.length > 0 && (
+    <section class="mt-10">
+      <h2 class="text-3xl w-full font-bold mb-5">Artikel terbaru</h2>
+      {last_posts.map((post) => (
+        <>
+          <HorizontalCard
+            title={post.data.title}
+            img={post.data.heroImage}
+            desc={post.data.description}
+            url={"/blog/" + createSlug(post.data.title, post.slug)}
+            target="_self"
+            badge={post.data.badge}
+          />
+          <div class="divider my-0" />
+        </>
+      ))}
+    </section>
+  )}
 
-  <div>
-    <div class="text-3xl w-full font-bold mb-5 mt-10">Latest from blog</div>
-  </div>
-
-  {
-    last_posts.map((post) => (
-      <>
-        <HorizontalCard
-          title={post.data.title}
-          img={post.data.heroImage}
-          desc={post.data.description}
-          url={"/blog/" + createSlug(post.data.title, post.slug)}
-          target="_self"
-          badge={post.data.badge}
-        />
-        <div class="divider my-0" />
-      </>
-    ))
-  }
+  <section id="contact" class="mt-10 rounded-xl bg-base-200 p-6">
+    <h2 class="text-2xl font-bold">Mari terhubung</h2>
+    <p class="mt-2">Punya pertanyaan atau ingin berdiskusi? Silakan hubungi saya.</p>
+    {whatsapp && <a class="btn btn-success mt-4" href={"https://wa.me/" + whatsapp} target="_blank" rel="noreferrer">Chat WhatsApp</a>}
+  </section>
 </BaseLayout>
