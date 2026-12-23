@@ -1,9 +1,12 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
-import tailwind from "@astrojs/tailwind";
+import tailwind from '@astrojs/tailwind';
+import vercel from '@astrojs/vercel/serverless';
 
-// https://astro.build/config
+// Astrofy runs on Vercel with server rendering for the protected admin area.
 export default defineConfig({
   site: 'https://ekowahyono.vercel.app',
-  integrations: [mdx(), tailwind()]
+  output: 'server',
+  adapter: vercel(),
+  integrations: [mdx(), tailwind()],
 });
