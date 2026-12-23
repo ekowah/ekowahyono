@@ -22,7 +22,8 @@
     "tailwindcss": "^4.3.5",
     "@astrojs/vercel": "^12.0.2",
     "@tailwindcss/vite": "^4.3.5",
-    "@neondatabase/serverless": "^1.0.2"
+    "@neondatabase/serverless": "^1.0.2",
+    "@aws-sdk/client-s3": "^3.850.0"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.10"
