@@ -1,0 +1,35 @@
+---
+export const prerender = false;
+const hasError = Astro.url.searchParams.has("error");
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login Admin | Eko Wahyono</title>
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="stylesheet" href="/_astro/entry.css" />
+  </head>
+  <body class="min-h-screen bg-base-200 flex items-center justify-center p-5">
+    <main class="card w-full max-w-md bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h1 class="card-title text-2xl">Admin Website</h1>
+        <p class="text-base-content/70">Masuk untuk mengelola website Eko Wahyono.</p>
+        {hasError && <p class="alert alert-error mt-3">Email atau password tidak sesuai.</p>}
+        <form method="POST" action="/api/admin/login" class="mt-4 space-y-4">
+          <label class="form-control w-full">
+            <span class="label-text mb-2">Email admin</span>
+            <input class="input input-bordered w-full" type="email" name="email" autocomplete="username" required />
+          </label>
+          <label class="form-control w-full">
+            <span class="label-text mb-2">Password</span>
+            <input class="input input-bordered w-full" type="password" name="password" autocomplete="current-password" required />
+          </label>
+          <button class="btn btn-primary w-full" type="submit">Masuk</button>
+        </form>
+        <a class="link link-hover mt-3 text-center" href="/">Kembali ke website</a>
+      </div>
+    </main>
+  </body>
+</html>
