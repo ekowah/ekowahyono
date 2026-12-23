@@ -21,7 +21,8 @@
     "sharp": "^0.35.5",
     "tailwindcss": "^4.3.5",
     "@astrojs/vercel": "^12.0.2",
-    "@tailwindcss/vite": "^4.3.5"
+    "@tailwindcss/vite": "^4.3.5",
+    "@neondatabase/serverless": "^1.0.2"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.10"
