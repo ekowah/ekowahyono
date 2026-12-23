@@ -1,0 +1,26 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { readAllContent } from "../../lib/siteContent";
+
+export const prerender = false;
+const slugify = (value = "") => String(value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const site = await readAllContent();
+const raw = Array.isArray(site.articles) ? site.articles : Array.isArray(site.articles?.items) ? site.articles.items : [];
+const article = raw.find((item) => slugify(item.slug || item.title || item.name) === Astro.params.slug);
+if (!article) return new Response("Artikel tidak ditemukan", { status: 404 });
+const title = article.title || article.name || "Artikel";
+const description = article.content || article.body || article.fullDescription || article.description || article.excerpt || article.summary || "";
+const image = article.image || article.photo || article.heroImage || "";
+---
+<BaseLayout sideBarActiveItemID="blog" title={title + " | Eko Wahyono"} description={article.seoDescription || article.excerpt || article.description || title}>
+  <article class="mx-auto max-w-3xl py-8">
+    <a href="/#articles" class="text-sm font-semibold text-primary">← Kembali ke artikel</a>
+    {image && <img src={image} alt={title} class="mt-6 max-h-[28rem] w-full rounded-2xl object-cover" />}
+    {article.category && <p class="mt-6 text-sm font-semibold uppercase tracking-wide text-primary">{article.category}</p>}
+    <h1 class="mt-3 text-4xl font-bold leading-tight">{title}</h1>
+    {article.publishedAt && <p class="mt-3 text-sm text-base-content/60">{article.publishedAt}</p>}
+    {article.excerpt && <p class="mt-6 text-xl leading-relaxed text-base-content/70">{article.excerpt}</p>}
+    <div class="prose prose-lg mt-8 max-w-none whitespace-pre-line">{description}</div>
+    {article.url && <a class="btn btn-outline mt-8" href={article.url} target="_blank" rel="noreferrer">Baca sumber artikel</a>}
+  </article>
+</BaseLayout>
