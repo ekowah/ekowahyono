@@ -1,15 +1,13 @@
 ---
+import BaseHead from "../../components/BaseHead.astro";
 export const prerender = false;
 const hasError = Astro.url.searchParams.has("error");
 ---
 <!doctype html>
 <html lang="id">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Login Admin | Eko Wahyono</title>
+    <BaseHead title="Login Admin | Eko Wahyono" description="Login administrator website Eko Wahyono." />
     <meta name="robots" content="noindex,nofollow" />
-    <link rel="stylesheet" href="/_astro/entry.css" />
   </head>
   <body class="min-h-screen bg-base-200 flex items-center justify-center p-5">
     <main class="card w-full max-w-md bg-base-100 shadow-xl">
