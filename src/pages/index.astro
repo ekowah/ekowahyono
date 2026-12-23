@@ -80,16 +80,14 @@ const last_posts = posts.slice(0, 3);
         <p class="text-base-content/70">Belum ada proyek yang ditambahkan.</p>
       ) : (
         <div class="grid gap-5 md:grid-cols-2">
-          {projectItems.map((project) => (
-            <article class="card bg-base-100 shadow-sm overflow-hidden">
+          {projectItems.map((project) => <article class="card bg-base-100 shadow-sm overflow-hidden">
               {project.image && <img src={project.image} alt={project.title} class="w-full h-48 object-cover" loading="lazy" />}
               <div class="card-body">
                 <h3 class="card-title">{project.title}</h3>
                 <p class="whitespace-pre-line">{project.description}</p>
                 {project.link && <div class="card-actions justify-end"><a class="btn btn-outline btn-sm" href={project.link} target={project.link.startsWith("http") ? "_blank" : undefined} rel="noreferrer">Lihat proyek</a></div>}
               </div>
-            </article>
-          ))}
+            </article>)}
         </div>
       )}
     </section>
@@ -98,8 +96,7 @@ const last_posts = posts.slice(0, 3);
       <section class="mt-12" id="products">
         <h2 class="text-3xl w-full font-bold mb-5">{productTitle}</h2>
         <div class="grid gap-5 sm:grid-cols-2">
-          {productItems.map((product) => (
-            <article class="card bg-base-100 shadow-sm overflow-hidden">
+          {productItems.map((product) => <article class="card bg-base-100 shadow-sm overflow-hidden">
               {product.image && <img src={product.image} alt={product.title} class="w-full h-48 object-cover" loading="lazy" />}
               <div class="card-body">
                 <h3 class="card-title">{product.title}</h3>
@@ -110,8 +107,7 @@ const last_posts = posts.slice(0, 3);
                   {product.orderUrl && <a class="btn btn-success btn-sm" href={product.orderUrl} target="_blank" rel="noreferrer">Pesan via WhatsApp</a>}
                 </div>
               </div>
-            </article>
-          ))}
+            </article>)}
         </div>
       </section>
     )}
