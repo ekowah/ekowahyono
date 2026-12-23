@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { checkAdminCredentials, createAdminCookie } from "../../../lib/adminAuth";
+import { checkAdminCredentials, createAdminCookie, getAdminConfigError } from "../../../lib/adminAuth";
 
 export const prerender = false;
 
@@ -8,6 +8,14 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   const expectedOrigin = new URL(request.url).origin;
   if (origin && origin !== expectedOrigin) {
     return new Response("Forbidden", { status: 403 });
+  }
+
+  const configError = getAdminConfigError();
+  if (configError) {
+    return new Response("Konfigurasi admin belum lengkap: " + configError, {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   const form = await request.formData();
@@ -27,9 +35,11 @@ export const POST: APIRoute = async ({ request, redirect }) => {
         "Cache-Control": "no-store",
       },
     });
-  } catch {
-    return new Response("Admin login is not configured. Set the required Vercel environment variables.", {
+  } catch (error) {
+    console.error("Admin login error:", error);
+    return new Response("Login admin gagal diproses. Periksa konfigurasi Vercel dan log fungsi.", {
       status: 503,
+      headers: { "Cache-Control": "no-store" },
     });
   }
 };
