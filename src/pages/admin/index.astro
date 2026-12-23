@@ -43,6 +43,16 @@ const sections = [
                   <button id="upload-profile-photo" class="btn btn-outline btn-sm mt-3" type="button">Unggah & ganti foto profil</button>
                 </div>
               )}
+              {(section.key === "projects" || section.key === "products") && (
+                <div class="mt-3 rounded-lg border border-base-300 p-4">
+                  <h3 class="font-semibold">Unggah gambar {section.key === "projects" ? "portofolio" : "produk"}</h3>
+                  <p class="text-sm text-base-content/70">Isi nomor urut item sesuai posisi di JSON (mulai dari 0), pilih gambar, lalu unggah. Gambar akan dipasang ke item tersebut dan disimpan otomatis.</p>
+                  <label class="label mt-2"><span class="label-text">Nomor urut item</span></label>
+                  <input class="input input-bordered w-full" type="number" min="0" step="1" value="0" data-image-index={section.key} />
+                  <input class="file-input file-input-bordered mt-3 w-full" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-file={section.key} />
+                  <button class="btn btn-outline btn-sm mt-3" type="button" data-upload-key={section.key}>Unggah & pasang gambar</button>
+                </div>
+              )}
               <div class="card-actions justify-end">
                 <button class="btn btn-primary" type="button" data-save-key={section.key}>Simpan {section.title}</button>
               </div>
@@ -50,7 +60,7 @@ const sections = [
           </article>
         ))}
       </section>
-      <p class="mt-6 text-sm text-base-content/60">Catatan: bagian portofolio, katalog, dan artikel saat ini menerima data JSON. Tahap berikutnya adalah menghubungkan data ini ke tampilan website publik dan menambahkan pengelolaan foto.</p>
+      <p class="mt-6 text-sm text-base-content/60">Portofolio dan katalog ditampilkan di website publik. Gunakan pengunggah gambar di atas untuk memasang foto pada item yang sudah ada.</p>
     </main>
     <script>
       const statusBox = document.querySelector("#status");
@@ -110,6 +120,57 @@ const sections = [
           } finally {
             button.disabled = false;
             button.textContent = "Simpan " + key;
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-upload-key]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const key = button.dataset.uploadKey;
+          const editor = editors.find((item) => item.dataset.contentKey === key);
+          const file = document.querySelector("[data-image-file='" + key + "']")?.files?.[0];
+          const index = Number(document.querySelector("[data-image-index='" + key + "']")?.value ?? 0);
+          if (!file) {
+            showStatus("Pilih gambar terlebih dahulu.", true);
+            return;
+          }
+          if (!Number.isInteger(index) || index < 0) {
+            showStatus("Nomor urut item harus angka 0 atau lebih.", true);
+            return;
+          }
+          button.disabled = true;
+          button.textContent = "Mengunggah...";
+          try {
+            const form = new FormData();
+            form.append("file", file);
+            form.append("folder", key);
+            const uploadResponse = await fetch("/api/admin/upload", { method: "POST", body: form });
+            const uploaded = await uploadResponse.json();
+            if (!uploadResponse.ok) throw new Error(uploaded.error || "Gagal mengunggah gambar.");
+
+            const parsed = JSON.parse(editor.value || "[]");
+            const items = Array.isArray(parsed) ? parsed : parsed.items;
+            if (!Array.isArray(items) || !items[index] || typeof items[index] !== "object") {
+              throw new Error("Item nomor " + index + " tidak ditemukan. Pastikan JSON berisi daftar item dan nomor urutnya benar.");
+            }
+            items[index].image = uploaded.url;
+            editor.value = JSON.stringify(parsed, null, 2);
+
+            const saveResponse = await fetch("/api/admin/content", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ key, value: parsed }),
+            });
+            const saved = await saveResponse.json();
+            if (!saveResponse.ok) throw new Error(saved.error || "Gambar terunggah, tetapi data gagal disimpan.");
+            showStatus("Gambar berhasil dipasang pada item nomor " + index + " dan disimpan. Muat ulang website untuk melihat hasilnya.");
+          } catch (error) {
+            showStatus(error.message || "Gagal memasang gambar.", true);
+          } finally {
+            button.disabled = false;
+            button.textContent = "Unggah & pasang gambar";
+            const input = document.querySelector("[data-image-file='" + key + "']");
+            if (input) input.value = "";
           }
         });
       });
