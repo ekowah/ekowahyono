@@ -1,8 +1,20 @@
 ---
 import SideBarFooter from "./SideBarFooter.astro";
-import { Image } from "astro:assets";
 import SideBarMenu from "./SideBarMenu.astro";
+import { readAllContent } from "../lib/siteContent";
+
 const { sideBarActiveItemID } = Astro.props;
+let profile = {};
+try {
+  const site = await readAllContent();
+  profile = site.profile && typeof site.profile === "object" ? site.profile : {};
+} catch (error) {
+  console.error("Sidebar profile could not be loaded:", error);
+}
+const profileName = typeof profile.name === "string" && profile.name.trim() ? profile.name.trim() : "Profile";
+const profilePhoto = typeof (profile.photo || profile.image) === "string" && (profile.photo || profile.image).trim()
+  ? (profile.photo || profile.image).trim()
+  : "/profile.webp";
 ---
 
 <div class="drawer-side z-40">
@@ -12,7 +24,7 @@ const { sideBarActiveItemID } = Astro.props;
       <a href="/">
         <div class="avatar transition ease-in-out hover:scale-[102%] block m-auto">
           <div class="w-[8.5rem]">
-            <Image class="mask mask-circle" format="webp" width={300} height={300} src="/profile.webp" alt="Profile image" />
+            <img class="mask mask-circle w-full h-full object-cover" src={profilePhoto} alt={"Foto " + profileName} />
           </div>
         </div>
       </a>
