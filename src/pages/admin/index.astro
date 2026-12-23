@@ -1,6 +1,15 @@
 ---
 import BaseHead from "../../components/BaseHead.astro";
 export const prerender = false;
+
+const sections = [
+  { key: "profile", title: "Profil", hint: "Nama, jabatan, bio, foto, dan kontak." },
+  { key: "homepage", title: "Beranda", hint: "Judul utama, deskripsi, dan bagian beranda." },
+  { key: "projects", title: "Portofolio", hint: "Daftar proyek dalam format JSON." },
+  { key: "products", title: "Katalog produk", hint: "Daftar produk, harga, foto, dan deskripsi dalam format JSON." },
+  { key: "articles", title: "Artikel", hint: "Daftar artikel dan kategori dalam format JSON." },
+  { key: "settings", title: "Pengaturan", hint: "Nomor WhatsApp, tautan sosial media, dan informasi website." },
+];
 ---
 <!doctype html>
 <html lang="id">
@@ -11,21 +20,86 @@ export const prerender = false;
   <body class="min-h-screen bg-base-200">
     <header class="navbar bg-base-100 shadow-sm px-6">
       <div class="flex-1"><a class="text-xl font-bold" href="/admin">Eko Wahyono · Admin</a></div>
-      <form method="POST" action="/api/admin/logout">
-        <button class="btn btn-outline btn-sm" type="submit">Keluar</button>
-      </form>
+      <a class="btn btn-ghost btn-sm mr-2" href="/" target="_blank">Lihat website</a>
+      <form method="POST" action="/api/admin/logout"><button class="btn btn-outline btn-sm" type="submit">Keluar</button></form>
     </header>
-    <main class="mx-auto max-w-6xl p-6">
-      <h1 class="text-3xl font-bold">Dashboard</h1>
-      <p class="mt-2 text-base-content/70">Login admin berhasil. Area pengelolaan website disiapkan di sini.</p>
-      <section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div class="card bg-base-100 shadow-sm"><div class="card-body"><h2 class="card-title">Profil</h2><p>Informasi dan kontak.</p><span class="badge badge-ghost">Tahap berikutnya</span></div></div>
-        <div class="card bg-base-100 shadow-sm"><div class="card-body"><h2 class="card-title">Portofolio</h2><p>Proyek dan karya.</p><span class="badge badge-ghost">Tahap berikutnya</span></div></div>
-        <div class="card bg-base-100 shadow-sm"><div class="card-body"><h2 class="card-title">Katalog Produk</h2><p>Produk, harga, dan foto.</p><span class="badge badge-ghost">Tahap berikutnya</span></div></div>
-        <div class="card bg-base-100 shadow-sm"><div class="card-body"><h2 class="card-title">Artikel</h2><p>Posting dan kategori.</p><span class="badge badge-ghost">Tahap berikutnya</span></div></div>
-        <div class="card bg-base-100 shadow-sm"><div class="card-body"><h2 class="card-title">Pengaturan</h2><p>WhatsApp dan media sosial.</p><span class="badge badge-ghost">Tahap berikutnya</span></div></div>
+    <main class="mx-auto max-w-6xl p-5 md:p-8">
+      <h1 class="text-3xl font-bold">Kelola website</h1>
+      <p class="mt-2 text-base-content/70">Perubahan disimpan ke database Neon.</p>
+      <div id="status" class="alert mt-5 hidden" role="status"></div>
+      <section class="mt-6 grid gap-5 lg:grid-cols-2">
+        {sections.map((section) => (
+          <article class="card bg-base-100 shadow-sm">
+            <div class="card-body">
+              <h2 class="card-title">{section.title}</h2>
+              <p class="text-sm text-base-content/70">{section.hint}</p>
+              <textarea class="textarea textarea-bordered min-h-56 w-full font-mono text-sm" data-content-key={section.key} spellcheck="false" aria-label={section.title + " JSON"} placeholder={'{\n  "title": "Isi di sini"\n}'}></textarea>
+              <div class="card-actions justify-end">
+                <button class="btn btn-primary" type="button" data-save-key={section.key}>Simpan {section.title}</button>
+              </div>
+            </div>
+          </article>
+        ))}
       </section>
-      <p class="mt-8 rounded-box bg-base-100 p-4 text-sm text-base-content/70">Tahap ini menyiapkan autentikasi dan kerangka dashboard. Form CRUD dan penyimpanan Neon akan ditambahkan pada tahap berikutnya.</p>
+      <p class="mt-6 text-sm text-base-content/60">Catatan: bagian portofolio, katalog, dan artikel saat ini menerima data JSON. Tahap berikutnya adalah menghubungkan data ini ke tampilan website publik dan menambahkan pengelolaan foto.</p>
     </main>
+    <script>
+      const statusBox = document.querySelector("#status");
+      const editors = [...document.querySelectorAll("[data-content-key]")];
+
+      function showStatus(message, isError = false) {
+        statusBox.textContent = message;
+        statusBox.className = "alert mt-5 " + (isError ? "alert-error" : "alert-success");
+      }
+
+      async function loadContent() {
+        try {
+          const response = await fetch("/api/admin/content", { cache: "no-store" });
+          if (!response.ok) throw new Error("Tidak dapat mengambil data dari Neon.");
+          const result = await response.json();
+          for (const editor of editors) {
+            const value = result.content?.[editor.dataset.contentKey];
+            editor.value = value === undefined ? "{}" : JSON.stringify(value, null, 2);
+          }
+          showStatus("Terhubung. Data berhasil dimuat dari Neon.");
+        } catch (error) {
+          showStatus(error.message || "Gagal memuat data.", true);
+        }
+      }
+
+      document.querySelectorAll("[data-save-key]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const key = button.dataset.saveKey;
+          const editor = editors.find((item) => item.dataset.contentKey === key);
+          let value;
+          try {
+            value = JSON.parse(editor.value);
+          } catch {
+            showStatus("Format JSON untuk " + key + " belum valid. Periksa tanda kurung dan koma.", true);
+            editor.focus();
+            return;
+          }
+          button.disabled = true;
+          button.textContent = "Menyimpan...";
+          try {
+            const response = await fetch("/api/admin/content", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ key, value }),
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Gagal menyimpan.");
+            showStatus("Bagian " + key + " berhasil disimpan ke Neon.");
+          } catch (error) {
+            showStatus(error.message || "Gagal menyimpan data.", true);
+          } finally {
+            button.disabled = false;
+            button.textContent = "Simpan " + key;
+          }
+        });
+      });
+
+      loadContent();
+    </script>
   </body>
 </html>
