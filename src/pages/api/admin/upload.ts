@@ -10,7 +10,7 @@ const extensions: Record<string, string> = {
   "image/webp": "webp",
   "image/gif": "gif",
 };
-const folders = new Set(["profile", "projects", "products"]);
+const folders = new Set(["profile", "projects", "products", "articles"]);
 
 export const POST: APIRoute = async ({ request }) => {
   const origin = request.headers.get("origin");
